@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>HTTP Lab Tester</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1220;color:#e2e8f0;padding-bottom:84px}
+  header{position:sticky;top:0;z-index:10;background:#0f172a;border-bottom:1px solid #1e293b;padding:14px 16px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;color:#94a3b8;font-size:13px}
+  main{padding:14px}
+  .card{background:#111c30;border:1px solid #1e293b;border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 8px;font-size:17px}
+  .muted{color:#94a3b8;font-size:13px;line-height:1.5}
+  .banner{background:#3b2f0b;border:1px solid #a16207;color:#fde68a;border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:14px;line-height:1.55}
+  .banner b{color:#facc15}
+  label{display:block;font-size:13px;color:#94a3b8;margin:12px 0 6px;font-weight:600}
+  input,select,textarea{width:100%;background:#0b1220;border:1px solid #334155;color:#e2e8f0;border-radius:12px;padding:13px;font-size:15px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:#22c55e}
+  textarea{min-height:84px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .row .narrow{flex:0 0 118px}
+  button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer;min-height:50px}
+  .primary{background:#22c55e;color:#052e16;width:100%}
+  .primary:disabled{background:#334155;color:#94a3b8}
+  .secondary{background:#1e293b;color:#e2e8f0}
+  .danger{background:#7f1d1d;color:#fecaca}
+  .small{padding:9px 12px;min-height:42px;font-size:13px}
+  .btnrow{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .btnrow button{flex:1}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#0f172a;border-top:1px solid #1e293b;display:flex;z-index:20}
+  nav button{flex:1;background:transparent;color:#94a3b8;border-radius:0;padding:10px 2px 12px;font-size:12px;min-height:62px}
+  nav button.active{color:#22c55e}
+  nav .ico{display:block;font-size:20px;margin-bottom:2px}
+  .page{display:none}
+  .page.active{display:block}
+  .statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .badge{font-weight:800;padding:7px 12px;border-radius:999px;font-size:14px;background:#334155;color:#e2e8f0}
+  .badge.s2{background:#14532d;color:#86efac}.badge.s3{background:#164e63;color:#67e8f9}
+  .badge.s4{background:#713f12;color:#fde68a}.badge.s5{background:#7f1d1d;color:#fecaca}
+  .meta{color:#94a3b8;font-size:13px}
+  pre{background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.5;max-height:46vh}
+  .err{background:#450a0a;border:1px solid #b91c1c;color:#fecaca;border-radius:12px;padding:13px;line-height:1.55;font-size:14px}
+  .okbox{background:#052e16;border:1px solid #16a34a;color:#bbf7d0;border-radius:12px;padding:13px;line-height:1.55;font-size:14px}
+  .histitem{background:#0b1220;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:10px;width:100%;text-align:left;color:#e2e8f0;font-weight:400}
+  .histitem b{color:#38bdf8}
+  .histitem .u{display:block;color:#cbd5e1;font-size:13px;word-break:break-all;margin-top:3px}
+  .histitem .m{display:block;color:#94a3b8;font-size:12px;margin-top:3px}
+  .menuitem{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#111c30;border:1px solid #1e293b;color:#e2e8f0;border-radius:16px;padding:16px;margin-bottom:12px;font-weight:400}
+  .menuitem .ico{font-size:26px}
+  .menuitem b{display:block;font-size:16px;margin-bottom:3px}
+  .menuitem span{color:#94a3b8;font-size:13px;line-height:1.45}
+  .pill{display:inline-block;background:#1e293b;border:1px solid #334155;border-radius:999px;padding:6px 11px;font-size:12px;margin:0 6px 8px 0;color:#cbd5e1}
+  .scenario{width:100%;text-align:left;background:#0b1220;border:1px solid #334155;color:#e2e8f0;border-radius:12px;padding:13px;margin-bottom:10px;font-weight:600}
+  .scenario span{display:block;color:#94a3b8;font-size:12.5px;font-weight:400;margin-top:3px;line-height:1.45}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;background:#e2e8f0;color:#0f172a;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;display:none;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  .spinner{display:inline-block;width:16px;height:16px;border:3px solid #052e16;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h3{margin:16px 0 8px;font-size:15px}
+  .step{background:#0b1220;border-left:4px solid #38bdf8;border-radius:10px;padding:12px 14px;margin-bottom:10px;line-height:1.55;font-size:14px}
+  .step b{color:#7dd3fc}
+  .step.bad{border-left-color:#ef4444}.step.bad b{color:#fca5a5}
+  .step.good{border-left-color:#22c55e}.step.good b{color:#86efac}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 HTTP Lab Tester</h1>
+  <p>DevTools-lite • Repeater • HTTP Client • Lab Login Defense</p>
+</header>
+<main>
+
+<!-- BERANDA -->
+<section id="page-home" class="page active">
+  <div class="banner">⚠️ <b>Aturan aman:</b> hanya untuk target milik sendiri atau target bounty yang memang diizinkan. Pengujian manual, satu request sekali kirim. Tidak ada brute-force, credential stuffing, scanner/flooding, bypass temp-mail, sadap aplikasi lain, root, atau trik VPN.</div>
+  <button class="menuitem" onclick="go('request')"><span class="ico">🚀</span><span><b>Request Builder</b><span>Kirim request manual ala curl/Postman. Lihat status, waktu, header, cookie, dan body.</span></span></button>
+  <button class="menuitem" onclick="go('history')"><span class="ico">🕘</span><span><b>Repeater + History</b><span>Ubah dan kirim ulang request terakhir. Riwayat tersimpan di HP saja.</span></span></button>
+  <button class="menuitem" onclick="go('inspector')"><span class="ico">🔍</span><span><b>Web Inspector</b><span>DevTools-lite: buka halaman, view source, console log, cookies, dan eval JS halaman milik/izin sendiri.</span></span></button>
+  <button class="menuitem" onclick="go('lab')"><span class="ico">🛡️</span><span><b>Lab Login Defense</b><span>Simulasi offline: temp mail ketat/longgar, OTP ditolak, serangan langkah 1–4, dan tambalannya.</span></span></button>
+  <div class="card">
+    <h2>Jujur soal batasnya</h2>
+    <p class="muted">Ini bukan Chrome DevTools penuh dan bukan proxy intercept Burp/ZAP. Menyadap traffic aplikasi lain secara benar tidak bisa dilakukan aplikasi biasa tanpa root/PC, dan memang tidak dibuat di sini. Yang bisa: request manual yang kamu tulis sendiri, inspector untuk halaman yang kamu buka di aplikasi ini, dan lab offline.</p>
+  </div>
+</section>
+
+<!-- REQUEST -->
+<section id="page-request" class="page">
+  <div class="card">
+    <h2>🚀 Request Builder</h2>
+    <p class="muted">Satu request manual sekali kirim, untuk target lab/izin kamu.</p>
+    <div class="row">
+      <div class="narrow">
+        <label for="method">Method</label>
+        <select id="method">
+          <option>GET</option><option>POST</option><option>PUT</option>
+          <option>PATCH</option><option>DELETE</option><option>HEAD</option>
+        </select>
+      </div>
+      <div>
+        <label for="url">URL</label>
+        <input id="url" type="url" placeholder="https://example.com/path" value="https://example.com/">
+      </div>
+    </div>
+    <label for="headers">Headers (satu per baris, format Key: Value)</label>
+    <textarea id="headers" placeholder="Accept: application/json&#10;Cookie: session=contoh"></textarea>
+    <label for="body">Body (untuk POST/PUT/PATCH)</label>
+    <textarea id="body" placeholder='{"contoh": true}'></textarea>
+    <div class="btnrow">
+      <button id="sendBtn" class="primary" onclick="sendRequest()">Kirim Request</button>
+    </div>
+    <div class="btnrow">
+      <button class="secondary small" onclick="fillExample('get')">Contoh GET</button>
+      <button class="secondary small" onclick="fillExample('json')">Contoh POST JSON</button>
+      <button class="secondary small" onclick="clearForm()">Bersihkan</button>
+    </div>
+  </div>
+  <div class="card" id="responseCard" style="display:none">
+    <h2>Response</h2>
+    <div id="responseArea"></div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="page-history" class="page">
+  <div class="card">
+    <h2>🕘 Repeater + History</h2>
+    <p class="muted">Ketuk riwayat untuk memuat ulang request ke Request Builder, ubah seperlunya, lalu kirim lagi secara manual. Riwayat hanya tersimpan di HP ini.</p>
+    <div class="btnrow">
+      <button class="danger small" onclick="clearHistory()">Hapus Semua Riwayat</button>
+    </div>
+  </div>
+  <div id="historyList"></div>
+</section>
+
+<!-- INSPECTOR -->
+<section id="page-inspector" class="page">
+  <div class="card">
+    <h2>🔍 Web Inspector (DevTools-lite)</h2>
+    <p class="muted">Buka halaman milik/izin sendiri di dalam aplikasi, lalu periksa source, console, dan cookies-nya. Ini bukan DevTools penuh dan bukan proxy Burp.</p>
+    <label for="inspUrl">URL halaman</label>
+    <input id="inspUrl" type="url" placeholder="https://example.com/" value="https://example.com/">
+    <div class="btnrow">
+      <button class="primary" onclick="openInspector()">Buka di Inspector</button>
+    </div>
+    <div class="btnrow">
+      <button class="secondary small" onclick="bridgeCall('fetchViewSource')">View Source</button>
+      <button class="secondary small" onclick="showCookies()">Cookies</button>
+      <button class="secondary small" onclick="showConsole()">Console Log</button>
+    </div>
+    <label for="evalCode">Eval JS di halaman inspector</label>
+    <textarea id="evalCode" placeholder="document.title"></textarea>
+    <div class="btnrow">
+      <button class="secondary" onclick="runEval()">Jalankan JS</button>
+    </div>
+  </div>
+  <div class="card" id="inspResultCard" style="display:none">
+    <h2 id="inspResultTitle">Hasil Inspector</h2>
+    <div id="inspResult"></div>
+  </div>
+</section>
+
+<!-- LAB -->
+<section id="page-lab" class="page">
+  <div class="card">
+    <h2>🛡️ Lab Login Defense (Offline)</h2>
+    <p class="muted">Semua dummy dan offline, tidak menghubungi situs mana pun. Ketuk skenario untuk melihat keputusan sistem risiko.</p>
+    <div id="scenarioList"></div>
+    <div id="scenarioResult"></div>
+  </div>
+  <div class="card">
+    <h2>⚔️ Serangan Langkah 1–4 vs Tambalan</h2>
+    <p class="muted">Urutan belajar kita: penyerangan dulu ke web rentan, penambalan terakhir.</p>
+    <div class="btnrow">
+      <button class="secondary small" onclick="showAttack('vuln')">Web Rentan</button>
+      <button class="secondary small" onclick="showAttack('strict')">Web Ketat</button>
+    </div>
+    <div id="attackResult" style="margin-top:12px"></div>
+  </div>
+</section>
+
+</main>
+<nav>
+  <button data-page="home" class="active" onclick="go('home')"><span class="ico">🏠</span>Beranda</button>
+  <button data-page="request" onclick="go('request')"><span class="ico">🚀</span>Request</button>
+  <button data-page="history" onclick="go('history')"><span class="ico">🕘</span>History</button>
+  <button data-page="inspector" onclick="go('inspector')"><span class="ico">🔍</span>Inspector</button>
+  <button data-page="lab" onclick="go('lab')"><span class="ico">🛡️</span>Lab</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none";},2200);}
+function bridge(){return window.AndroidLab||null;}
+function copyText(text,label){
+  var b=bridge();
+  if(b&&b.copyText){b.copyText(text);}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text);}
+  toast((label||"Teks")+" disalin ✓");
+}
+function go(page){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});
+  $("page-"+page).classList.add("active");
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("active",b.dataset.page===page);});
+  if(page==="history")renderHistory();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Request Builder + Repeater + History ---------- */
+var pending={};
+function fillExample(kind){
+  if(kind==="get"){
+    $("method").value="GET";$("url").value="https://example.com/";
+    $("headers").value="Accept: text/html";$("body").value="";
+  }else{
+    $("method").value="POST";$("url").value="https://httpbin.org/post";
+    $("headers").value="Content-Type: application/json\nAccept: application/json";
+    $("body").value='{\n  "halo": "lab",\n  "manual": true\n}';
+  }
+  toast("Contoh dimuat, tinggal Kirim");
+}
+function clearForm(){
+  $("url").value="";$("headers").value="";$("body").value="";
+  $("responseCard").style.display="none";toast("Form dibersihkan");
+}
+function currentRequest(){
+  return {method:$("method").value,url:$("url").value.trim(),
+          headers:$("headers").value,body:$("body").value};
+}
+function sendRequest(){
+  var req=currentRequest();
+  if(!req.url){toast("Isi URL dulu ya");$("url").focus();return;}
+  var b=bridge();
+  if(!b||!b.sendRequest){showResponseError("Jembatan Android tidak tersedia. Buka dari aplikasi HTTP Lab Tester.");return;}
+  var id="r"+Date.now();
+  pending[id]=req;
+  var btn=$("sendBtn");
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Mengirim...';
+  $("responseCard").style.display="block";
+  $("responseArea").innerHTML='<p class="muted">⏳ Mengirim '+esc(req.method)+" "+esc(req.url)+" ...</p>";
+  b.sendRequest(JSON.stringify({id:id,method:req.method,url:req.url,headers:req.headers,body:req.body}));
+}
+window.onHttpResponse=function(id,jsonStr){
+  var btn=$("sendBtn");btn.disabled=false;btn.textContent="Kirim Request";
+  var res;try{res=JSON.parse(jsonStr);}catch(e){showResponseError("Response tidak bisa dibaca: "+e.message);return;}
+  var req=pending[id]||currentRequest();delete pending[id];
+  saveHistory(req,res);
+  if(!res.ok){showResponseError(res.error||"Request gagal",res.errorDetail,res.timeMs);return;}
+  var cls=res.status>=500?"s5":res.status>=400?"s4":res.status>=300?"s3":"s2";
+  var body=res.body||"";
+  var pretty=body;
+  try{pretty=JSON.stringify(JSON.parse(body),null,2);}catch(e){}
+  var cookies=(res.setCookies&&res.setCookies.length)
+    ? res.setCookies.map(esc).join("\n") : "(tidak ada Set-Cookie)";
+  window._lastHeaders=res.headers||"";window._lastBody=pretty;window._lastCookies=cookies;
+  $("responseArea").innerHTML=
+    '<div class="statusline"><span class="badge '+cls+'">'+res.status+" "+esc(res.statusText||"")+'</span>'
+    +'<span class="meta">⏱ '+res.timeMs+' ms</span><span class="meta">📦 '+res.size+' karakter</span></div>'
+    +(res.status>=300&&res.status<400?'<p class="muted">Redirect tidak diikuti otomatis, biar kamu bisa memeriksa header Location sendiri. Ubah URL lalu kirim lagi manual kalau memang target izin kamu.</p>':"")
+    +'<h3>Headers</h3><pre>'+esc(res.headers||"(kosong)")+'</pre>'
+    +'<div class="btnrow"><button class="secondary small" onclick="copyText(window._lastHeaders,\'Headers\')">Salin Headers</button></div>'
+    +'<h3>Set-Cookie</h3><pre>'+esc(cookies)+'</pre>'
+    +'<div class="btnrow"><button class="secondary small" onclick="copyText(window._lastCookies,\'Cookie\')">Salin Cookie</button>'
+    +'<button class="secondary small" onclick="useCookieInRequest()">Pakai Cookie di Request</button></div>'
+    +'<h3>Body</h3><pre>'+esc(pretty||"(body kosong)")+'</pre>'
+    +'<div class="btnrow"><button class="secondary small" onclick="copyText(window._lastBody,\'Body\')">Salin Body</button>'
+    +'<button class="secondary small" onclick="sendRequest()">↻ Kirim Ulang (Repeater)</button></div>';
+  toast("Response diterima: "+res.status);
+};
+function showResponseError(msg,detail,timeMs){
+  $("responseCard").style.display="block";
+  $("responseArea").innerHTML='<div class="err">❌ '+esc(msg)
+    +(detail?'<br><span class="meta">'+esc(detail)+"</span>":"")
+    +(timeMs!=null?'<br><span class="meta">Waktu: '+timeMs+" ms</span>":"")+"</div>";
+}
+function useCookieInRequest(){
+  var raw=(window._lastCookies||"").split("\n")[0];
+  if(!raw||raw.indexOf("=")===-1){toast("Tidak ada cookie untuk dipakai");return;}
+  var pair=raw.split(";")[0].trim();
+  var h=$("headers").value.trim();
+  h=h?h.replace(/^Cookie:.*$/mi,"Cookie: "+pair):"Cookie: "+pair;
+  if(h.indexOf("Cookie:")===-1)h+="\nCookie: "+pair;
+  $("headers").value=h;toast("Cookie dimasukkan ke Headers ✓");
+}
+function loadHistory(){
+  try{return JSON.parse(localStorage.getItem("httplab_history")||"[]");}catch(e){return[];}
+}
+function saveHistory(req,res){
+  var list=loadHistory();
+  list.unshift({method:req.method,url:req.url,headers:req.headers,body:req.body,
+    status:res.ok?res.status:"ERROR",timeMs:res.timeMs||0,at:new Date().toLocaleString("id-ID")});
+  localStorage.setItem("httplab_history",JSON.stringify(list.slice(0,50)));
+}
+function renderHistory(){
+  var list=loadHistory(),box=$("historyList");
+  if(!list.length){
+    box.innerHTML='<div class="card"><p class="muted">Belum ada riwayat. Kirim satu request manual dari tab Request, nanti muncul di sini.</p></div>';
+    return;
+  }
+  box.innerHTML=list.map(function(h,i){
+    return '<button class="histitem" onclick="loadFromHistory('+i+')"><b>'+esc(h.method)+'</b> '
+      +'<span class="badge '+(h.status==="ERROR"?"s5":h.status>=400?"s4":"s2")+'">'+esc(h.status)+'</span>'
+      +'<span class="u">'+esc(h.url)+'</span>'
+      +'<span class="m">'+esc(h.at)+" • "+h.timeMs+' ms • ketuk untuk muat ulang</span></button>';
+  }).join("");
+}
+function loadFromHistory(i){
+  var h=loadHistory()[i];if(!h)return;
+  $("method").value=h.method;$("url").value=h.url;
+  $("headers").value=h.headers||"";$("body").value=h.body||"";
+  go("request");toast("Request dimuat, ubah lalu Kirim lagi");
+}
+function clearHistory(){
+  localStorage.removeItem("httplab_history");renderHistory();toast("Riwayat dihapus");
+}
+
+/* ---------- Web Inspector ---------- */
+function bridgeCall(name){
+  var b=bridge();
+  if(!b||!b[name]){showInsp("Inspector","Jembatan Android tidak tersedia.");return;}
+  b[name]();
+}
+function openInspector(){
+  var url=$("inspUrl").value.trim();
+  if(!url){toast("Isi URL dulu ya");return;}
+  var b=bridge();
+  if(!b){showInsp("Inspector","Jembatan Android tidak tersedia.");return;}
+  b.openInspector(url);
+  showInsp("Inspector dibuka","Halaman dibuka di tampilan inspector. Pakai tombol Tutup/Back/Reload di atas halaman, lalu kembali ke sini untuk View Source, Cookies, Console, atau Eval JS.");
+}
+function showInsp(title,text,isPre){
+  $("inspResultCard").style.display="block";
+  $("inspResultTitle").textContent=title;
+  window._inspText=text||"";
+  $("inspResult").innerHTML=(isPre?"<pre>"+esc(text||"(kosong)")+"</pre>"
+    :'<p class="muted">'+esc(text||"")+"</p>")
+    +'<div class="btnrow"><button class="secondary small" onclick="copyText(window._inspText,\'Hasil inspector\')">Salin Hasil</button></div>';
+}
+function showCookies(){
+  var b=bridge();if(!b){showInsp("Cookies","Jembatan Android tidak tersedia.");return;}
+  var url=b.getInspectorUrl()||$("inspUrl").value.trim();
+  var c=b.getCookies(url);
+  showInsp("Cookies untuk "+url,c?c:"(tidak ada cookie tersimpan untuk situs ini)",true);
+}
+function showConsole(){
+  var b=bridge();if(!b){showInsp("Console","Jembatan Android tidak tersedia.");return;}
+  var logs=[];try{logs=JSON.parse(b.getConsoleLogs()||"[]");}catch(e){}
+  showInsp("Console Log",logs.length?logs.join("\n"):"(belum ada console log. Buka halaman di Inspector dulu, log console.log/warn/error akan muncul di sini.)",true);
+}
+function runEval(){
+  var code=$("evalCode").value.trim();
+  if(!code){toast("Isi kode JS dulu, contoh document.title");return;}
+  var b=bridge();if(!b){showInsp("Eval JS","Jembatan Android tidak tersedia.");return;}
+  b.evalInInspector(code);
+}
+window.onInspectorEvent=function(jsonStr){
+  var ev;try{ev=JSON.parse(jsonStr);}catch(e){return;}
+  if(ev.type==="source")showInsp("View Source",ev.data||"(source kosong)",true);
+  else if(ev.type==="evalResult")showInsp("Hasil Eval JS",ev.data===""?"(hasil kosong / undefined)":ev.data,true);
+  else if(ev.type==="console"){/* tersimpan, tampilkan lewat tombol Console Log */}
+  else if(ev.type==="pageFinished"){$("inspUrl").value=ev.data||$("inspUrl").value;}
+  else if(ev.type==="closed"){toast("Inspector ditutup");}
+};
+
+/* ---------- Lab Login Defense (offline, port dari lab.py) ---------- */
+var DISPOSABLE=["tempmail.com","temp-mail.org","guerrillamail.com","10minutemail.com",
+  "mailinator.com","yopmail.com","throwawaymail.com","fakeinbox.com",
+  "sharklasers.com","getnada.com","maildrop.cc","dispostable.com"];
+var BLOCK_MSG="We couldn't complete sign-in from this device or network. Try another sign-in method or contact support.";
+function assess(req,strict){
+  var score=0,reasons=[],domain=req.email.split("@").pop().toLowerCase();
+  if(strict&&DISPOSABLE.indexOf(domain)!==-1){score+=100;reasons.push("domain temp mail dikenal (+100)");}
+  if(!req.hasMx){score+=100;reasons.push("domain tanpa MX, mailbox tidak nyata (+100)");}
+  if(req.domainAgeDays<30){score+=20;reasons.push("domain baru <30 hari, reputasi rendah (+20)");}
+  if(req.vpn){score+=40;reasons.push("IP VPN/datacenter, reputasi jaringan buruk (+40)");}
+  if(req.deviceAccounts>=3){score+=50;reasons.push("perangkat sama sudah punya >=3 akun (+50)");}
+  if(req.signupsHour>5){score+=40;reasons.push("daftar terlalu cepat dari IP sama (+40)");}
+  var decision=score>=70?"DITOLAK":score>=40?"TANTANGAN":"DITERIMA";
+  return {decision:decision,score:score,reasons:reasons};
+}
+var SCENARIOS=[
+  {t:"1. Gmail biasa, HP & jaringan bersih",d:"Kasus Google kamu yang bisa login.",
+   req:{email:"user@gmail.com",hasMx:true,domainAgeDays:9000,vpn:false,deviceAccounts:0,signupsHour:1},strict:true},
+  {t:"2. Temp mail di situs ketat",d:"Kasus kamu: OTP benar tapi bacaan merah menolak.",
+   req:{email:"abc123@tempmail.com",hasMx:true,domainAgeDays:3000,vpn:false,deviceAccounts:0,signupsHour:1},strict:true,otp:true},
+  {t:"3. Temp mail di situs longgar",d:"Situs AI lain yang menerima temp mail.",
+   req:{email:"abc123@tempmail.com",hasMx:true,domainAgeDays:3000,vpn:false,deviceAccounts:0,signupsHour:1},strict:false},
+  {t:"4. Domain sendiri baru, satu akun pribadi",d:"Mailbox asli, risiko rendah.",
+   req:{email:"aku@domainku.id",hasMx:true,domainAgeDays:5,vpn:false,deviceAccounts:0,signupsHour:1},strict:true},
+  {t:"5. Domain sendiri, akun ke-5, HP sama",d:"Bukan emailnya, perangkatnya yang terbaca.",
+   req:{email:"akun5@domainku.id",hasMx:true,domainAgeDays:5,vpn:false,deviceAccounts:4,signupsHour:5},strict:true},
+  {t:"6. Email biasa lewat VPN + banyak akun di HP",d:"VPN menambah skor risiko, bukan mengecoh.",
+   req:{email:"user2@outlook.com",hasMx:true,domainAgeDays:9000,vpn:true,deviceAccounts:3,signupsHour:2},strict:true}
+];
+function renderScenarios(){
+  $("scenarioList").innerHTML=SCENARIOS.map(function(s,i){
+    return '<button class="scenario" onclick="runScenario('+i+')">'+esc(s.t)+"<span>"+esc(s.d)+"</span></button>";
+  }).join("");
+}
+function runScenario(i){
+  var s=SCENARIOS[i],r=assess(s.req,s.strict);
+  var cls=r.decision==="DITOLAK"?"err":r.decision==="TANTANGAN"?"banner":"okbox";
+  var icon=r.decision==="DITOLAK"?"⛔":r.decision==="TANTANGAN"?"⚠️":"✅";
+  var html='<div class="'+cls+'" style="margin-top:6px">'+icon+" <b>"+r.decision+"</b> — skor risiko "+r.score
+    +"<br>Email: "+esc(s.req.email)+" • mode "+(s.strict?"ketat":"longgar");
+  if(s.otp)html+="<br>Tahap OTP: kode terkirim dan benar, inbox terbukti milik pendaftar. Keputusan akhir tetap di penilaian risiko sesudah OTP.";
+  if(r.reasons.length)html+="<br>"+r.reasons.map(function(x){return "• "+esc(x);}).join("<br>");
+  else html+="<br>• tidak ada faktor risiko";
+  if(r.decision==="DITOLAK")html+='<br>Pesan ke pengguna: "'+esc(BLOCK_MSG)+'"';
+  if(r.decision==="TANTANGAN")html+="<br>Pesan ke pengguna: verifikasi ekstra dulu (tantangan bot / MFA).";
+  html+="</div>";
+  $("scenarioResult").innerHTML=html;
+}
+function showAttack(mode){
+  var vuln=[
+    ["Langkah 1 — Enumerasi akun","Pesan error beda: 'Password salah' vs 'Email tidak terdaftar'. Penyerang tahu email mana yang terdaftar.","bad"],
+    ["Langkah 2 — Brute force","Password lemah ketemu di percobaan ke-3. Tidak ada batas percobaan, akun jebol.","bad"],
+    ["Langkah 3 — Credential stuffing","Password kuat tapi dipakai ulang dan bocor di situs lain: langsung masuk.","bad"],
+    ["Langkah 4 — Banjir temp mail","10 dari 10 akun temp mail berhasil dibuat. Kredit gratis bisa dipanen.","bad"]
+  ];
+  var strict=[
+    ["Langkah 1 — Enumerasi tertahan","Pesan umum sama untuk semua: 'Email atau password salah'. Penyerang tidak tahu akun mana yang ada.","good"],
+    ["Langkah 2 — Brute force dibatasi","Menebak terus dikunci di percobaan ke-6. Password lemah yang ketemu pun ditantang MFA + wajib ganti password.","good"],
+    ["Langkah 3 — Stuffing berhenti di MFA","Password bocoran benar tetap tidak cukup tanpa kode MFA.","good"],
+    ["Langkah 4 — Banjir temp mail gagal","0 dari 10 akun berhasil dibuat. Skor risiko domain temp mail langsung menolak.","good"]
+  ];
+  var rows=(mode==="vuln"?vuln:strict).map(function(r){
+    return '<div class="step '+r[2]+'"><b>'+esc(r[0])+"</b><br>"+esc(r[1])+"</div>";
+  }).join("");
+  var note=mode==="vuln"
+    ? '<p class="muted">Di web rentan, keempat serangan berhasil. Penambalannya terakhir: pesan umum, rate limit, cek password bocor, MFA, dan skor risiko anti-temp-mail.</p>'
+    : '<p class="muted">Web berlapis kuat bukan tidak bisa diserang sama sekali. Setiap serangan ditahan lapisan berbeda. Sisa risiko terbesar: phishing pencuri OTP, malware di HP, atau celah lain di aplikasi.</p>';
+  $("attackResult").innerHTML=rows+note;
+}
+renderScenarios();
+showAttack("vuln");
+renderHistory();
+</script>
+</body>
+</html>
